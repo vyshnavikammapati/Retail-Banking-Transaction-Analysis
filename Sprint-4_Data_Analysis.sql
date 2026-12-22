@@ -173,18 +173,41 @@ GROUP BY txn_month
 ORDER BY txn_month;
 
 --Transaction Activity by Customer Segment & Impact on Account Balances
+WITH account_balances AS (
+    SELECT
+        c.segment,
+        AVG(a.current_balance) AS avg_account_balance
+    FROM customers c
+    JOIN accounts a ON c.customer_id = a.customer_id
+    GROUP BY c.segment
+)
 SELECT 
     c.segment,
-    COUNT(DISTINCT a.account_id) AS active_transacting_accounts,
+    COUNT(DISTINCT CASE 
+        WHEN t.transaction_id IS NOT NULL THEN a.account_id 
+    END) AS transacting_accounts,
     COUNT(t.transaction_id) AS total_txns,
-    SUM(CASE WHEN t.status = 'Completed' AND t.transaction_type IN ('Credit', 'Interest') THEN t.amount ELSE 0 END) AS completed_inflows,
-    SUM(CASE WHEN t.status = 'Completed' AND t.transaction_type IN ('Debit', 'ATM Withdrawal', 'Fee') THEN t.amount ELSE 0 END) AS completed_outflows,
-    SUM(CASE WHEN t.status = 'Completed' AND t.transaction_type = 'Transfer' THEN t.amount ELSE 0 END) AS completed_transfers,
-    ROUND(AVG(a.current_balance), 2) AS avg_account_balance
+    SUM(CASE 
+        WHEN t.status = 'Completed' 
+        AND t.transaction_type IN ('Credit', 'Interest') 
+        THEN t.amount ELSE 0 
+    END) AS completed_inflows,
+    SUM(CASE 
+        WHEN t.status = 'Completed' 
+        AND t.transaction_type IN ('Debit', 'ATM Withdrawal', 'Fee') 
+        THEN t.amount ELSE 0 
+    END) AS completed_outflows,
+    SUM(CASE 
+        WHEN t.status = 'Completed' 
+        AND t.transaction_type = 'Transfer' 
+        THEN t.amount ELSE 0 
+    END) AS completed_transfers,
+    ROUND(ab.avg_account_balance, 2) AS avg_account_balance
 FROM customers c
 JOIN accounts a ON c.customer_id = a.customer_id
 LEFT JOIN transactions t ON a.account_id = t.account_id
-GROUP BY c.segment
+LEFT JOIN account_balances ab ON c.segment = ab.segment
+GROUP BY c.segment, ab.avg_account_balance
 ORDER BY total_txns DESC;
 
 --4.4 Loan Performance and Repayment Behaviour
