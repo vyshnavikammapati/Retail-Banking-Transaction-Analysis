@@ -1,3 +1,9 @@
+/*
+Project: Retail Banking Transaction Analysis
+Database: PostgreSQL
+Sprint: 3 - Data Exploration
+Description: Data verification and initial exploration
+*/
 --verifying imported data
 SELECT 'branches' AS table_name, COUNT(*) AS row_count,
        (SELECT COUNT(*) FROM information_schema.columns WHERE table_name = 'branches' AND table_schema = 'public') AS col_count

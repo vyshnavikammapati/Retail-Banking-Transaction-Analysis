@@ -1,3 +1,10 @@
+/*
+Project: Retail Banking Transaction Analysis
+Database: PostgreSQL
+Sprint: 2 - Database Setup
+Description: Database and table creation with primary
+             keys, foreign keys and constraints.
+*/
 create database retail_banking_db;
 
 -- 1. Parent Table: branches
