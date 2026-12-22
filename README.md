@@ -45,3 +45,8 @@ The project uses a retail banking dataset containing:
 
 ## Project Status
 SQL analysis completed. Documentation and presentation prepared separately.
+
+## Documentation
+
+- [Project Report](Documentation/Retail_Banking_Project_Report.pdf)
+- [Project Presentation](Documentation/Retail_Banking_Project_Presentation.pptx)
